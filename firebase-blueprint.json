@@ -1,0 +1,501 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and workspace preferences isolated per user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "defaultOrgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "accentColor": { "type": "string", "enum": ["purple-pink", "indigo-cyan", "emerald-teal", "rose-amber"] },
+        "sidebarCollapsed": { "type": "boolean" },
+        "notifyLeads": { "type": "boolean" },
+        "notifyDeals": { "type": "boolean" },
+        "notifyTasks": { "type": "boolean" },
+        "notifyCampaigns": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "theme", "accentColor", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Multi-tenant organization workspace root.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "website": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 240 },
+        "timezone": { "type": "string", "maxLength": 64 },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "INR"] },
+        "plan": { "type": "string", "enum": ["Free", "Starter", "Professional", "Enterprise"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "demoSeeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "plan", "ownerId", "currency", "createdAt", "updatedAt"]
+    },
+    "OrgMember": {
+      "title": "OrgMember",
+      "description": "Organization membership and RBAC role mapping.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "org_admin", "marketing_manager", "sales_manager", "sales_rep", "analyst"] },
+        "status": { "type": "string", "enum": ["active", "invited"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "joinedAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Marketing or sales lead belonging to an organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company": { "type": "string", "maxLength": 120 },
+        "title": { "type": "string", "maxLength": 100 },
+        "source": { "type": "string", "enum": ["Website", "Social Media", "Paid Ads", "Referral", "Email", "Events", "Manual Entry"] },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Proposal Sent", "Negotiation", "Converted", "Lost"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "score": { "type": "number" },
+        "expectedRevenue": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "lastContactedAt": { "type": "string", "maxLength": 40 },
+        "nextFollowUpAt": { "type": "string", "maxLength": 40 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "email", "source", "status", "priority", "score", "expectedRevenue", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Contact": {
+      "title": "Contact",
+      "description": "CRM contact profile linked to a company and owner.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "jobTitle": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 120 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "tags": { "type": "array" },
+        "engagementScore": { "type": "number" },
+        "lifetimeValue": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "email", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Company": {
+      "title": "Company",
+      "description": "B2B account record in the CRM.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "industry": { "type": "string", "maxLength": 80 },
+        "website": { "type": "string", "maxLength": 200 },
+        "size": { "type": "string", "enum": ["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+"] },
+        "address": { "type": "string", "maxLength": 240 },
+        "revenueRange": { "type": "string", "maxLength": 60 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "industry", "size", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Deal": {
+      "title": "Deal",
+      "description": "Sales opportunity tracked in the Kanban pipeline.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "companyId": { "type": "string", "maxLength": 128 },
+        "companyName": { "type": "string", "maxLength": 140 },
+        "contactId": { "type": "string", "maxLength": 128 },
+        "contactName": { "type": "string", "maxLength": 120 },
+        "value": { "type": "number" },
+        "expectedCloseDate": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "stage": { "type": "string", "enum": ["New Opportunity", "Qualified", "Discovery", "Proposal", "Negotiation", "Won", "Lost"] },
+        "probability": { "type": "number" },
+        "source": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "value", "ownerId", "stage", "probability", "createdAt", "updatedAt"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "Marketing campaign with budget, channel, and performance metrics.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["Email", "Social Media", "Paid Search", "Display Ads", "Influencer Marketing", "Content Marketing", "Product Launch", "Brand Awareness"] },
+        "channel": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Draft", "Scheduled", "Active", "Paused", "Completed", "Archived"] },
+        "objective": { "type": "string", "maxLength": 300 },
+        "targetAudience": { "type": "string", "maxLength": 200 },
+        "budget": { "type": "number" },
+        "spend": { "type": "number" },
+        "impressions": { "type": "number" },
+        "reach": { "type": "number" },
+        "clicks": { "type": "number" },
+        "conversions": { "type": "number" },
+        "revenue": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 40 },
+        "endDate": { "type": "string", "maxLength": 40 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "type", "channel", "status", "budget", "spend", "impressions", "clicks", "conversions", "revenue", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AudienceSegment": {
+      "title": "AudienceSegment",
+      "description": "Dynamic or curated audience segment definition.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 400 },
+        "criteriaSummary": { "type": "string", "maxLength": 300 },
+        "filterField": { "type": "string", "maxLength": 60 },
+        "filterOperator": { "type": "string", "maxLength": 40 },
+        "filterValue": { "type": "string", "maxLength": 120 },
+        "memberCount": { "type": "number" },
+        "engagementLevel": { "type": "string", "enum": ["High", "Medium", "Low", "Inactive"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "filterField", "filterOperator", "filterValue", "memberCount", "ownerId", "createdAt", "updatedAt"]
+    },
+    "EmailCampaign": {
+      "title": "EmailCampaign",
+      "description": "Email marketing broadcast or scheduled send.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "senderName": { "type": "string", "maxLength": 100 },
+        "senderEmail": { "type": "string", "maxLength": 200 },
+        "segmentId": { "type": "string", "maxLength": 128 },
+        "segmentName": { "type": "string", "maxLength": 120 },
+        "bodyHtml": { "type": "string", "maxLength": 15000 },
+        "status": { "type": "string", "enum": ["Draft", "Scheduled", "Sent (Demo)"] },
+        "scheduledAt": { "type": "string", "maxLength": 40 },
+        "sentCount": { "type": "number" },
+        "deliveredCount": { "type": "number" },
+        "bouncedCount": { "type": "number" },
+        "openedCount": { "type": "number" },
+        "clickedCount": { "type": "number" },
+        "unsubscribedCount": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "subject", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "EmailTemplate": {
+      "title": "EmailTemplate",
+      "description": "Reusable email template.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Welcome", "Promotional", "Product Announcement", "Newsletter", "Abandoned Cart", "Re-engagement"] },
+        "subject": { "type": "string", "maxLength": 200 },
+        "body": { "type": "string", "maxLength": 15000 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "category", "subject", "body", "ownerId", "createdAt", "updatedAt"]
+    },
+    "ContentPost": {
+      "title": "ContentPost",
+      "description": "Scheduled social or editorial content item.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "platform": { "type": "string", "enum": ["Instagram", "TikTok", "LinkedIn", "YouTube", "X", "Pinterest", "Blog"] },
+        "caption": { "type": "string", "maxLength": 2500 },
+        "mediaUrl": { "type": "string", "maxLength": 500 },
+        "scheduledDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Idea", "Draft", "In Review", "Approved", "Scheduled", "Published"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "maxLength": 120 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "platform", "scheduledDate", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "AdCampaign": {
+      "title": "AdCampaign",
+      "description": "Paid advertising group and performance tracking.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "channel": { "type": "string", "enum": ["Google Ads", "Meta Ads", "LinkedIn Ads", "TikTok Ads"] },
+        "adGroup": { "type": "string", "maxLength": 120 },
+        "budget": { "type": "number" },
+        "dailySpend": { "type": "number" },
+        "impressions": { "type": "number" },
+        "clicks": { "type": "number" },
+        "conversions": { "type": "number" },
+        "revenue": { "type": "number" },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Draft"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "channel", "budget", "dailySpend", "impressions", "clicks", "conversions", "revenue", "status", "ownerId", "createdAt", "updatedAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "CRM task, follow-up, or meeting reminder.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "status": { "type": "string", "enum": ["To Do", "In Progress", "Completed", "Overdue"] },
+        "relatedType": { "type": "string", "enum": ["Lead", "Contact", "Company", "Deal", "Campaign", "General"] },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "relatedName": { "type": "string", "maxLength": 140 },
+        "assigneeId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assigneeName": { "type": "string", "maxLength": 120 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "dueDate", "priority", "status", "assigneeId", "createdAt", "updatedAt"]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Chronological communication or status activity log.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["Email", "Call", "Meeting", "Note", "Follow-up", "Task", "Status Update"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "summary": { "type": "string", "maxLength": 2000 },
+        "relatedType": { "type": "string", "enum": ["Lead", "Contact", "Company", "Deal", "Campaign"] },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "relatedName": { "type": "string", "maxLength": 140 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "occurredAt": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "type", "subject", "relatedType", "relatedId", "actorId", "occurredAt", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User/organization notification center item.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["New Lead", "Lead Assignment", "Upcoming Follow-up", "Overdue Task", "Campaign Completed", "Campaign Alert", "Deal Stage Changed", "Meeting Reminder"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "link": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "userId", "type", "title", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Generated business intelligence report metadata.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "reportType": { "type": "string", "enum": ["Marketing Performance", "Campaign Report", "Sales Performance", "Lead Conversion", "Customer Growth", "Email Performance", "Revenue Report"] },
+        "dateRange": { "type": "string", "maxLength": 60 },
+        "ownerFilter": { "type": "string", "maxLength": 120 },
+        "metrics": { "type": "array" },
+        "summaryText": { "type": "string", "maxLength": 3000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "title", "reportType", "dateRange", "createdBy", "createdAt"]
+    },
+    "Integration": {
+      "title": "Integration",
+      "description": "External marketing/analytics integration configuration status.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "provider": { "type": "string", "enum": ["Google Analytics", "Google Ads", "Meta Ads", "LinkedIn", "Email Provider", "Calendar Provider", "Webhooks"] },
+        "status": { "type": "string", "enum": ["not_configured", "configured_demo", "connected"] },
+        "accountLabel": { "type": "string", "maxLength": 120 },
+        "webhookUrl": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "provider", "status", "updatedBy", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Subscription billing history invoice.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 40 },
+        "plan": { "type": "string", "enum": ["Free", "Starter", "Professional", "Enterprise"] },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Paid", "Demo", "Pending"] },
+        "issuedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "invoiceNumber", "plan", "amount", "status", "issuedAt", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable security and record mutation audit trail.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 200 },
+        "action": { "type": "string", "maxLength": 100 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "actorId", "action", "entityType", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and UI preferences isolated by UID."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Tenant organization workspace root."
+    },
+    "/organizations/{orgId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/OrgMember" },
+      "description": "Organization membership and RBAC role assignments."
+    },
+    "/organizations/{orgId}/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Tenant-isolated CRM leads."
+    },
+    "/organizations/{orgId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Tenant-isolated CRM contacts."
+    },
+    "/organizations/{orgId}/companies/{companyId}": {
+      "schema": { "$ref": "#/entities/Company" },
+      "description": "Tenant-isolated B2B companies."
+    },
+    "/organizations/{orgId}/deals/{dealId}": {
+      "schema": { "$ref": "#/entities/Deal" },
+      "description": "Tenant-isolated sales pipeline deals."
+    },
+    "/organizations/{orgId}/campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/Campaign" },
+      "description": "Tenant-isolated marketing campaigns."
+    },
+    "/organizations/{orgId}/segments/{segmentId}": {
+      "schema": { "$ref": "#/entities/AudienceSegment" },
+      "description": "Tenant-isolated audience segments."
+    },
+    "/organizations/{orgId}/emailCampaigns/{emailCampaignId}": {
+      "schema": { "$ref": "#/entities/EmailCampaign" },
+      "description": "Tenant-isolated email marketing campaigns."
+    },
+    "/organizations/{orgId}/emailTemplates/{templateId}": {
+      "schema": { "$ref": "#/entities/EmailTemplate" },
+      "description": "Tenant-isolated reusable email templates."
+    },
+    "/organizations/{orgId}/contentPosts/{postId}": {
+      "schema": { "$ref": "#/entities/ContentPost" },
+      "description": "Tenant-isolated content calendar posts."
+    },
+    "/organizations/{orgId}/adCampaigns/{adId}": {
+      "schema": { "$ref": "#/entities/AdCampaign" },
+      "description": "Tenant-isolated paid advertisement campaigns."
+    },
+    "/organizations/{orgId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Tenant-isolated productivity tasks and deadlines."
+    },
+    "/organizations/{orgId}/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Tenant-isolated chronological communication activities."
+    },
+    "/organizations/{orgId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Tenant-isolated user notifications."
+    },
+    "/organizations/{orgId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Tenant-isolated saved BI reports."
+    },
+    "/organizations/{orgId}/integrations/{integrationId}": {
+      "schema": { "$ref": "#/entities/Integration" },
+      "description": "Tenant-isolated integration statuses."
+    },
+    "/organizations/{orgId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Tenant-isolated billing history invoices."
+    },
+    "/organizations/{orgId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Tenant-isolated immutable audit log entries."
+    }
+  }
+}
